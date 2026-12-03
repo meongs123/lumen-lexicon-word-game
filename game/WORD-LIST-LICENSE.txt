@@ -1,0 +1,29 @@
+Lumen Lexicon — word list license
+=================================
+
+The game's dictionary (game/js/wordlist.js, 13,000 everyday English words
+of 3-8 letters) is filtered from the ENABLE master word list, WORD.LST.
+
+ENABLE is released into the public domain by its authors. The official
+release statement, from the SCOWL Copyright file
+(http://wordlist.aspell.net/scowl-readme/ and the ENABLE distribution):
+
+  "The ENABLE master word list, WORD.LST, is herewith formally released
+  into the Public Domain. Anyone is free to use it or distribute it in
+  any manner they see fit."
+
+Source downloaded for this game:
+  https://github.com/dolph/dictionary — file enable1.txt
+  (172,823 words, sha256 3f16130220645692ed49c7134e24a18504c2ca55b3c012f7290e3e77c63b1a89)
+  Retrieved 2026-12-04 (WIB).
+
+Filtering applied by the build (see tools/filter-words.mjs):
+  - keep a-z only, length 3-8 letters, at least one vowel;
+  - drop a small blocklist of profane/slur words;
+  - keep all 3- and 4-letter words; for 5-8 letters keep the most
+    everyday words by letter-frequency score, plus a forced core of
+    common theme words (garden, drops, crystal, forest, ...).
+
+The game itself (code, art, design) is original work under the MIT
+license in the repository root (LICENSE). No restriction from the word
+list applies to it, and this game places none on the word list.

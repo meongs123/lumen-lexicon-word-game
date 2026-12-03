@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Lexicon — a word game of shattering light</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/screens.css">
+</head>
+<body>
+<canvas id="garden" aria-hidden="true"></canvas>
+<div id="app">
+  <header id="masthead">
+    <div class="brand">
+      <span class="brand-leaf" aria-hidden="true">&#10086;</span>
+      <h1>Lumen <em>Lexicon</em></h1>
+      <p class="tagline">Word physics: letters shatter, fall, and resonate.</p>
+    </div>
+    <button id="soundBtn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound">&#9834;</button>
+  </header>
+
+  <section id="hud" hidden>
+    <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="scoreVal">0</span></div>
+    <div class="stat"><span class="stat-label">Time</span><span class="stat-value" id="timeVal">2:00</span></div>
+    <div class="stat"><span class="stat-label">Best</span><span class="stat-value" id="bestVal">0</span></div>
+    <div class="meters">
+      <div class="meter-row"><span class="meter-label" id="comboLabel">Combo &times;1</span><div class="meter"><div class="meter-fill" id="comboFill"></div></div></div>
+      <div class="meter-row"><span class="meter-label">Fever</span><div class="meter"><div class="meter-fill fever-fill" id="feverFill"></div></div></div>
+    </div>
+  </section>
+
+  <div id="wordTray" hidden>
+    <div id="wordTiles" aria-live="polite"></div>
+    <p id="wordHint">Drag across crystals to forge a word &mdash; release to score</p>
+  </div>
+
+  <main id="boardWrap" hidden>
+    <div id="board" role="grid" aria-label="Letter board"></div>
+    <div id="burstLayer" aria-hidden="true"></div>
+  </main>
+
+  <p id="toast" role="status" aria-live="polite"></p>
+
+  <section id="howto" class="screen">
+    <h2>How to Play</h2>
+    <p class="twist">The twist in one line: <strong>forged letters shatter and fall &mdash; and falling letters can spell words on their own, Resonating for bonus chains.</strong></p>
+    <ol class="rules">
+      <li><b>Forge words.</b> Drag (or use arrow keys + Enter) across adjacent crystals &mdash; in any of the 8 directions &mdash; to spell words of 3+ letters. Release to forge.</li>
+      <li><b>Gravity twist.</b> Forged crystals burst and new ones rain down. If falling crystals complete a word, it <b>Resonates</b> &mdash; auto-forging for bonus points and chain cascades.</li>
+      <li><b>Special crystals.</b> <span class="gold-text">Gold</span> triples a letter&rsquo;s value. <span class="prism-text">Prism</span> is wild &mdash; any letter you need. <span class="void-text">Void</span> explodes, bursting its neighbours too.</li>
+      <li><b>Combo &amp; Fever.</b> Forge words quickly to raise your combo multiplier. Fill the Fever meter to double all points for 8 seconds.</li>
+      <li><b>Keyboard.</b> Arrows move the cursor &middot; Enter selects a crystal (Enter again on the last one to forge) &middot; Backspace undoes &middot; Esc clears.</li>
+      <li><b>Beat the clock.</b> You have 2:00. Words of 6+ letters add +2 seconds.</li>
+    </ol>
+    <button id="playBtn" class="big-btn" type="button">Begin Forging</button>
+    <p class="fineprint">13,000 everyday English words &middot; public-domain ENABLE list &middot; plays fully offline</p>
+  </section>
+
+  <section id="over" class="screen" hidden>
+    <h2>A Moment of Rest&hellip;</h2>
+    <p class="final-score"><span id="finalScore">0</span></p>
+    <p class="final-label">Final Score</p>
+    <div class="stats-grid">
+      <div class="mini-stat"><span class="mini-value" id="overWords">0</span><span class="mini-label">Words Forged</span></div>
+      <div class="mini-stat"><span class="mini-value" id="overBestWord">&mdash;</span><span class="mini-label">Best Word</span></div>
+      <div class="mini-stat"><span class="mini-value" id="overCombo">&times;1</span><span class="mini-label">Top Combo</span></div>
+      <div class="mini-stat"><span class="mini-value" id="overCascade">0</span><span class="mini-label">Best Cascade</span></div>
+    </div>
+    <p id="overNote" class="over-note"></p>
+    <button id="againBtn" class="big-btn" type="button">&#8635; Forge Again</button>
+    <button id="menuBtn" class="ghost-btn" type="button">Main Menu</button>
+  </section>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
