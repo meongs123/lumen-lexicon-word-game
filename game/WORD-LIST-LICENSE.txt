@@ -1,7 +1,7 @@
 Lumen Lexicon — word list license
 =================================
 
-The game's dictionary (game/js/wordlist.js, 13,000 everyday English words
+The game's dictionary (game/js/wordlist.js, 13,042 everyday English words
 of 3-8 letters) is filtered from the ENABLE master word list, WORD.LST.
 
 ENABLE is released into the public domain by its authors. The official
@@ -15,10 +15,11 @@ release statement, from the SCOWL Copyright file
 Source downloaded for this game:
   https://github.com/dolph/dictionary — file enable1.txt
   (172,823 words, sha256 3f16130220645692ed49c7134e24a18504c2ca55b3c012f7290e3e77c63b1a89)
-  Retrieved 2026-12-04 (WIB).
+  Retrieved 2026-12-03 (WIB).
 
 Filtering applied by the build (see tools/filter-words.mjs):
-  - keep a-z only, length 3-8 letters, at least one vowel;
+  - keep a-z only, length 3-8 letters, at least one vowel (y counts as a
+    vowel when a word has no aeiou, so myth, sky, try and the like play);
   - drop a small blocklist of profane/slur words;
   - keep all 3- and 4-letter words; for 5-8 letters keep the most
     everyday words by letter-frequency score, plus a forced core of

@@ -37,7 +37,33 @@ const DEMO_BOARDS = {
       ['W', 'plain'], ['N', 'plain'], ['E', 'plain'], ['E', 'plain'], ['E', 'plain'],
     ],
     path: [key(3, 3), key(3, 2), key(3, 1), key(3, 0)], // PAGE
-    score: 0, time: 119, best: 4820, fever: true,
+    // 5 words forged (87 pts) filled the meter and lit Fever; the meter
+    // reads 0 while Fever burns (a real Fever starts from an emptied
+    // meter). PAGE in progress: base 15 (G gold) x Fever 2 = +30 pts.
+    score: 87, time: 119, best: 87, wordsForged: 5, topCombo: 2, fever: true,
+  },
+  resonance: {
+    // Mid-cascade, staged from a real seeded line: forging DROPS (+16) on
+    // the ?demo=play board with seed 424242 rains letters that spell AVE
+    // (A gold, +8), DIG (+5) and BAT (+5) — the board's only straight
+    // words. Score 16 + 18 = 34.
+    letters: [
+      ['R', 'plain'], ['O', 'plain'], ['O', 'plain'], ['N', 'plain'], ['A', 'plain'],
+      ['N', 'plain'], ['T', 'plain'], ['F', 'plain'], ['N', 'plain'], ['A', 'plain'],
+      ['Q', 'plain'], ['A', 'gold'], ['V', 'plain'], ['E', 'plain'], ['I', 'plain'],
+      ['D', 'plain'], ['I', 'plain'], ['G', 'plain'], ['D', 'plain'], ['W', 'plain'],
+      ['B', 'plain'], ['A', 'plain'], ['T', 'plain'], ['U', 'plain'], ['A', 'plain'],
+    ],
+    score: 34, time: 115, best: 34, wordsForged: 1, topCombo: 1,
+    bestWord: { word: 'DROPS', points: 16 },
+    resonance: {
+      words: [
+        { word: 'AVE', path: [key(2, 1), key(2, 2), key(2, 3)], pts: 8 },
+        { word: 'DIG', path: [key(3, 0), key(3, 1), key(3, 2)], pts: 5 },
+        { word: 'BAT', path: [key(4, 0), key(4, 1), key(4, 2)], pts: 5 },
+      ],
+      gained: 18,
+    },
   },
 };
 
@@ -53,6 +79,11 @@ export class Game {
     this.cursorKey = key(2, 2);
     this.selected = [];
     this.timerId = null;
+    // Resonance chains are bound to a game generation: startGame() bumps
+    // the generation and clears every pending cascade timer, so a chain
+    // scheduled by the previous game can never score in the new one.
+    this.gameGen = 0;
+    this.cascadeTimers = new Set();
 
     this.input = new Input(doc.getElementById('board'), {
       onPick: (k) => this.pick(k),
@@ -105,6 +136,11 @@ export class Game {
   }
 
   startGame(seed) {
+    // A new game retires every pending Resonance chain: a cascade
+    // scheduled by the previous game must never score in this one.
+    this.gameGen++;
+    for (const id of this.cascadeTimers) clearTimeout(id);
+    this.cascadeTimers.clear();
     this.resetStats();
     this.selected = [];
     this.cursorKey = key(2, 2);
@@ -262,19 +298,54 @@ export class Game {
     // the rest fall and new crystals rain in.
     const cleared = new Set([...path, ...this.board.voidBlast(path)]);
     this.render.markCells([...cleared], 'burst', 380);
+    // Snapshot the straight words on the board BEFORE the fall: only words
+    // that appear after it may Resonate. Words already on the board are
+    // not the falling letters' doing and must never be auto-forged.
+    const beforeFall = new Set(
+      this.board.straightWords().map(({ word, path: p }) => `${word}@${p.join(',')}`),
+    );
     const moved = this.board.clearAndFall([...cleared]);
     this.render.drawBoard(this.board, [], this.cursorKey, moved, this.feverOn());
     this.render.drawTray('', [], 'Drag across crystals to forge a word — release to score', '');
     this.render.drawHud(this);
     this.saveBest();
     // Falling letters may complete words on their own: Resonance chains.
-    setTimeout(() => this.resonanceCascade(0), 420);
+    this.scheduleResonance(beforeFall, moved, 0, 420);
   }
 
-  resonanceCascade(depth) {
+  // Schedule one Resonance step, bound to this game's generation so a
+  // restart retires it (see startGame).
+  scheduleResonance(beforeSet, movedSet, depth, delayMs) {
+    const gen = this.gameGen;
+    const id = setTimeout(() => {
+      this.cascadeTimers.delete(id);
+      if (gen === this.gameGen) this.resonanceCascade(depth, beforeSet, movedSet, gen);
+    }, delayMs);
+    this.cascadeTimers.add(id);
+  }
+
+  resonanceCascade(depth, beforeSet, movedSet, gen) {
     if (this.phase !== 'play' || depth >= 3) return;
-    const hits = this.board.straightWords();
+    if (gen !== this.gameGen) return;
+    // Only words that were NOT on the board before the last fall may
+    // Resonate — set-difference on word+path — AND the word must touch at
+    // least one tile that moved or rained in with that fall. The second
+    // condition matters: straightWords() reports only the longest word per
+    // line start, so a shorter word shadowed by a longer one would look
+    // "new" by set-difference alone even though none of its letters fell.
+    // A word none of whose letters fell is pre-existing, not Resonant.
+    const before = beforeSet ?? new Set();
+    const fell = movedSet ?? null;
+    const hits = this.board.straightWords().filter(
+      ({ word, path }) => !before.has(`${word}@${path.join(',')}`)
+        && (fell === null || path.some((k) => fell.has(k))),
+    );
     if (hits.length === 0) return;
+    // Snapshot the board BEFORE this level's clear: words present now are
+    // pre-existing relative to the next fall.
+    const nextBefore = new Set(
+      this.board.straightWords().map(({ word, path }) => `${word}@${path.join(',')}`),
+    );
     let gained = 0;
     let cascade = depth + 1;
     const cleared = new Set();
@@ -298,7 +369,7 @@ export class Game {
     this.render.drawBoard(this.board, [], this.cursorKey, moved, this.feverOn());
     this.render.drawHud(this);
     this.saveBest();
-    setTimeout(() => this.resonanceCascade(depth + 1), 650);
+    this.scheduleResonance(nextBefore, moved, depth + 1, 650);
   }
 
   saveBest() {
@@ -339,17 +410,38 @@ export class Game {
     this.score = preset.score;
     this.timeLeft = preset.time;
     this.best = preset.best;
+    this.wordsForged = preset.wordsForged ?? 0;
+    this.topCombo = preset.topCombo ?? 1;
+    this.combo = preset.combo ?? 1;
+    if (preset.bestWord) this.bestWord = preset.bestWord;
     this.rng = mulberry32(424242);
     this.board = new Board(this.rng);
     preset.letters.forEach(([letter, kind], i) => { this.board.cells[i] = { letter, kind }; });
-    this.selected = preset.path.slice();
-    this.cursorKey = preset.path[preset.path.length - 1];
     if (preset.fever) {
       this.feverUntil = Date.now() + 3600 * 1000; // held open for the shot
-      this.feverCharge = 0.92;
+      this.feverCharge = 0; // a real Fever starts from an emptied meter
     }
     this.phase = 'play';
     this.render.show(['hud', 'wordTray', 'boardWrap'], ['howto', 'over']);
+    if (preset.resonance) {
+      // Mid-cascade moment: the forged word is gone and the falling
+      // letters have spelled fresh straight words — those tiles keep
+      // pulsing gold, the toast names the gain, shards float the words.
+      this.selected = [];
+      this.cursorKey = key(2, 2);
+      this.render.drawBoard(this.board, [], this.cursorKey, null, false);
+      this.render.drawTray('', [], 'Drag across crystals to forge a word — release to score', '');
+      this.render.drawHud(this);
+      const res = preset.resonance;
+      for (const { path } of res.words) this.render.markCells(path, 'resonate', 60000);
+      this.render.toast(`Resonance! Falling letters forged ${res.words.length} word${res.words.length > 1 ? 's' : ''} — +${formatScore(res.gained)} pts`, 'big');
+      for (const { word, path, pts } of res.words) {
+        this.render.shard(path[Math.floor(path.length / 2)], `Resonance ${word} +${pts}`, true);
+      }
+      return;
+    }
+    this.selected = preset.path.slice();
+    this.cursorKey = preset.path[preset.path.length - 1];
     this.render.drawBoard(this.board, this.selected, this.cursorKey, null, this.feverOn());
     this.refreshSelection();
     this.render.drawHud(this);
@@ -357,13 +449,15 @@ export class Game {
   }
 
   showDemoOver() {
+    // Staged final tally, consistent with scoring.js: 23 words averaging
+    // 64.3 pts (top combo x4, best word STARDUST 29 base x combo 4 = 116).
     this.phase = 'over';
-    this.score = 4820;
+    this.score = 1480;
     this.wordsForged = 23;
-    this.bestWord = { word: 'STARDUST', points: 214 };
+    this.bestWord = { word: 'STARDUST', points: 116 };
     this.topCombo = 4;
     this.bestCascade = 2;
-    this.best = 4820;
+    this.best = 1480;
     this.doc.getElementById('finalScore').textContent = formatScore(this.score);
     this.doc.getElementById('overWords').textContent = '23';
     this.doc.getElementById('overBestWord').textContent = 'STARDUST';

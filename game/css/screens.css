@@ -3,20 +3,20 @@
 .screen[hidden] { display: none; }
 .screen h2 {
   font-family: Georgia, "Times New Roman", serif; font-weight: 500;
-  font-size: 30px; letter-spacing: 0.05em; text-align: center; color: var(--sage-dark);
-  margin: 8px 0 12px;
+  font-size: 26px; letter-spacing: 0.05em; text-align: center; color: var(--sage-dark);
+  margin: 6px 0 10px;
 }
 .twist {
   background: linear-gradient(145deg, #fdf6d8, #f3e9c2);
-  border: 1px solid #ddc886; border-radius: 14px; padding: 12px 16px;
-  font-size: 14.5px; line-height: 1.5; color: #5d4c14; margin: 0 0 14px;
+  border: 1px solid #ddc886; border-radius: 14px; padding: 10px 14px;
+  font-size: 14px; line-height: 1.5; color: #5d4c14; margin: 0 0 10px;
   box-shadow: var(--shadow);
 }
 .twist strong { color: #4a3a08; }
-.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .rules li {
   background: rgba(251, 248, 236, 0.85); border: 1px solid var(--line); border-radius: 14px;
-  padding: 11px 14px 11px 46px; position: relative; font-size: 14px; line-height: 1.5;
+  padding: 9px 12px 9px 44px; position: relative; font-size: 13.5px; line-height: 1.45;
   color: #43563f; box-shadow: var(--shadow);
 }
 .rules li::before {

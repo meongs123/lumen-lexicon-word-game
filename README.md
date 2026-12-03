@@ -24,7 +24,7 @@ python3 -m http.server 8000
 
 No build step, no dependencies. ES modules require serving over HTTP (opening `index.html` directly from disk is blocked by browsers for modules).
 
-Demo states for screenshots: `?demo=howto`, `?demo=play`, `?demo=fever`, `?demo=over` (also accepted as `?shot=`). A `?seed=NNN` parameter replays the same board and falling letters — every random draw comes from one seeded stream.
+Demo states for screenshots: `?demo=howto`, `?demo=play`, `?demo=resonance`, `?demo=fever`, `?demo=over` (also accepted as `?shot=`). A `?seed=NNN` parameter replays the same board and falling letters — every random draw comes from one seeded stream. The demo states stage example numbers for screenshots (a mid-game score, a final tally); they are illustrative states, not the result of a played game — but every staged number is consistent with the scoring rules in `game/js/scoring.js`.
 
 ## How to play
 
@@ -45,7 +45,7 @@ Scoring: a word earns (sum of letter values + 4 per letter past the third) × co
 - `game/css/screens.css` — how-to and game-over screens.
 - `game/js/random.js` — seeded RNG (mulberry32); `?seed=` replays a game.
 - `game/js/letters.js` — letter values, draw bag, Gold/Prism/Void odds.
-- `game/js/wordlist.js` — 13,000 everyday English words (ENABLE, public domain).
+- `game/js/wordlist.js` — 13,042 everyday English words (ENABLE, public domain).
 - `game/js/board.js` — 5×5 grid, gravity, straight-word Resonance scan.
 - `game/js/scoring.js` — points, combo, Fever, clock rules.
 - `game/js/input.js` — pointer drag + keyboard controls.
@@ -55,12 +55,13 @@ Scoring: a word earns (sum of letter values + 4 per letter past the third) × co
 - `game/js/game.js` — rules, state, timer, Fever, Resonance cascade, demos.
 - `game/js/main.js` — boot.
 - `game/WORD-LIST-LICENSE.txt` — word-list license and filtering notes.
+- `tools/filter-words.mjs` — rebuilds `game/js/wordlist.js` from ENABLE (see `game/WORD-LIST-LICENSE.txt`).
 - `main.ts` — hand-in program: copies `game/` + `screenshots/` to `/output` and writes `dossier.json` with the vendored make.fun library.
-- `screenshots/` — 1-play (cover), 2-howto, 3-fever, 4-over.
+- `screenshots/` — 1-play (cover — mid-Resonance cascade), 2-howto, 3-fever, 4-over.
 
 ## Word list
 
-The dictionary is filtered from the **ENABLE WORD.LST** master list, formally released into the public domain ("The ENABLE master word list, WORD.LST, is herewith formally released into the Public Domain."). Source: https://github.com/dolph/dictionary (`enable1.txt`, 172,823 words, sha256 `3f16130220645692ed49c7134e24a18504c2ca55b3c012f7290e3e77c63b1a89`). Filtered to 13,000 everyday words, 3–8 letters, with profanity removed. Full notes in `game/WORD-LIST-LICENSE.txt`.
+The dictionary is filtered from the **ENABLE WORD.LST** master list, formally released into the public domain ("The ENABLE master word list, WORD.LST, is herewith formally released into the Public Domain."). Source: https://github.com/dolph/dictionary (`enable1.txt`, 172,823 words, sha256 `3f16130220645692ed49c7134e24a18504c2ca55b3c012f7290e3e77c63b1a89`). Filtered to 13,042 everyday words, 3–8 letters, with profanity removed. Full notes in `game/WORD-LIST-LICENSE.txt`.
 
 ## License
 
