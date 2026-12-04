@@ -63,12 +63,18 @@
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 14px;
   box-shadow: var(--shadow);
-  padding: 6px 14px;
+  padding: 6px 10px;
   text-align: center;
-  min-width: 86px;
+  min-width: 80px;
 }
 
 .hud-stat.score-stat { background: linear-gradient(140deg, #fffdf6, var(--paper-2)); }
+
+/* The streak drives ~80% of the maximum score, so it gets its own HUD
+   stat: the current streak and the bonus the next word will earn. */
+.hud-stat.streak-stat { min-width: 72px; }
+.streak-stat .hud-num { color: var(--clay); }
+.streak-stat .hud-label { letter-spacing: 1.5px; }
 
 .hud-num {
   font-family: var(--serif);
@@ -169,7 +175,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 10px 14px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .howto-box h2 { font-size: 11px; letter-spacing: 2.5px; color: var(--moss); margin-bottom: 4px; }
@@ -181,7 +187,7 @@
 
 .journey-foot {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 8px;
   font-size: 10px;
   letter-spacing: 2.5px;
   color: var(--ink-soft);
@@ -214,18 +220,20 @@
   position: absolute;
   inset: 0;
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(251, 247, 238, 0) 32%, rgba(251, 247, 238, 0.88) 86%);
+  /* Strong scrim: the lightest paintings (Rin's lake) wash out the motto
+     and bio without it, so the paper rises earlier and ends near-solid. */
+  background: linear-gradient(180deg, rgba(251, 247, 238, 0) 18%, rgba(251, 247, 238, 0.55) 52%, rgba(251, 247, 238, 0.93) 85%);
 }
 
 .portrait-text { position: relative; z-index: 2; }
 
-.portrait-kicker { font-size: 10px; letter-spacing: 3px; color: var(--moss); font-weight: 600; }
+.portrait-kicker { font-size: 10px; letter-spacing: 3px; color: var(--moss); font-weight: 600; text-shadow: 0 1px 6px rgba(251, 247, 238, 0.95), 0 0 3px rgba(251, 247, 238, 0.95); }
 
-#heroName { font-family: var(--serif); font-size: 34px; color: var(--ink); margin: 4px 0 6px; }
+#heroName { font-family: var(--serif); font-size: 34px; color: var(--ink); margin: 4px 0 6px; text-shadow: 0 1px 8px rgba(251, 247, 238, 0.95), 0 0 3px rgba(251, 247, 238, 0.95); }
 
-#heroMotto { color: var(--ink-soft); font-size: 14px; font-style: italic; max-width: 26ch; text-shadow: 0 1px 10px rgba(251, 247, 238, 0.95), 0 0 3px rgba(251, 247, 238, 0.95); }
+#heroMotto { color: var(--ink); font-size: 14px; font-style: italic; max-width: 26ch; text-shadow: 0 1px 0 rgba(251, 247, 238, 0.9), 0 0 12px rgba(251, 247, 238, 0.95), 0 0 4px rgba(251, 247, 238, 0.95); }
 
-#heroBio { color: var(--ink-soft); font-size: 12.5px; margin-top: 6px; max-width: 30ch; text-shadow: 0 1px 10px rgba(251, 247, 238, 0.95), 0 0 3px rgba(251, 247, 238, 0.95); }
+#heroBio { color: var(--ink); font-size: 12.5px; margin-top: 6px; max-width: 30ch; text-shadow: 0 1px 0 rgba(251, 247, 238, 0.9), 0 0 12px rgba(251, 247, 238, 0.95), 0 0 4px rgba(251, 247, 238, 0.95); }
 
 .portrait-foot {
   position: relative;
@@ -250,8 +258,20 @@ footer {
 }
 
 @media (max-width: 1080px) {
-  .layout { grid-template-columns: 1fr; overflow: auto; }
+  /* Single column: the page grows with its content and scrolls on the
+     body — nothing is clipped to a fixed viewport height. In particular
+     the stage list must keep its natural height (a scrollable list with
+     no height basis collapses to 0px inside the flex column). */
+  .app { height: auto; min-height: 100%; }
+  .topbar { flex-wrap: wrap; }
+  .top-actions { flex-wrap: wrap; }
+  .hud { flex-wrap: wrap; }
+  .layout { grid-template-columns: 1fr; overflow: visible; flex: none; }
+  .journey { overflow: visible; }
+  .stage-list { height: auto; overflow: visible; max-height: none; }
+  .puzzle { overflow: visible; }
   .portrait { display: none; }
   body { overflow: auto; }
   .hud-stat { min-width: 0; }
+  footer { flex-wrap: wrap; gap: 4px 16px; }
 }

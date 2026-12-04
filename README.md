@@ -6,11 +6,17 @@ A small, complete, original word game for the [make.fun bounty "Build a Word Gam
 
 > **The twist in one line:** a letter wheel grows a crossword — every word you spell blooms into a shared grid, and meeting all ten garden friends means finding all forty words.
 
+Submit title (75 characters): *"Petal & Words: 10 Characters, 10 Stages, 40 Words — Grow a Crossword Garden"*.
+
+## Attribution
+
+The concept and artwork for this entry come from the user's own **"Petal & Words"** design, given explicitly for this entry: the ten watercolour portraits, the ten characters and places, and the forty words with their wheel letters. All of the code — engine, crossword placer, scoring, save/migration, UI, probe suite and mission driver — was written fresh for this entry. This is a gentle, single-play collection game: ten fixed stages, forty fixed words, no random mode, no timer — once the garden is complete, the same garden plays the same way again.
+
 ## The game
 
 Ten stages, ten garden friends, forty words. Each stage gives you **6 letters** on a wheel and **4 hidden words** in a crossword, each with a clue. Drag across the petals, click them one by one, or type on your keyboard — then press **Enter** to plant the word. A found word blooms into the crossword. Finish all four words to meet the stage's friend and unlock them in the **Gallery**; finish all ten stages to complete the garden.
 
-The hook is visible in the first screenshot: the wheel, the crossword, the clues and the big HUD numbers are all on screen at once — no hidden mechanics.
+The hook is visible in the first screenshot: the wheel, the crossword, the clues and the big HUD numbers — including the live streak — are all on screen at once — no hidden mechanics.
 
 ## How to run
 
@@ -28,7 +34,7 @@ Screenshot scenes: `?shot=1` mid-play on stage 1, `?shot=2` stage 3 half-reveale
 
 - **Spell words.** Drag across the petals, click them, or type letters — Enter plants the word, Backspace undoes a letter, Esc clears.
 - **Read the clues.** Every hidden word has a clue; the blanks show its length.
-- **Keep your streak.** Correct words in a row earn a growing bonus — a miss resets the streak to zero.
+- **Keep your streak.** Correct words in a row earn a growing bonus — a miss resets the streak to zero. The HUD shows your live streak and the bonus your next word will earn.
 - **Stuck?** Shuffle re-deals the petals for free; Hint opens one crossword letter for 15 points.
 - **Meet friends.** Finishing a stage's four words unlocks its friend in the Gallery (10 friends total).
 - **Finish the garden.** All 10 stages, all 40 words — the Garden Complete screen shows your recap.
@@ -95,10 +101,10 @@ tools/
 ## Verification
 
 ```sh
-node tools/probe-petal.mjs   # 42 passed, 0 failed
+node tools/probe-petal.mjs   # 44 passed, 0 failed
 ```
 
-- **Probe suite:** 42/42 pass — 10 crosswords build + deterministic, all 40 words findable from their wheels, scoring cases incl. max 9,730, streak reset, hint reveals exactly one cell for 15 points, stage locks, full playthrough to Garden Complete with score 9,730, save/load round-trip, legacy v1 save migration (3-stage arrays padded to 10).
+- **Probe suite:** 44/44 pass — 10 crosswords build + deterministic, all 40 words findable from their wheels, scoring cases incl. max 9,730, streak reset, hint reveals exactly one cell for 15 points, stage locks, full playthrough to Garden Complete with score 9,730, win gate needs both 10 stages done *and* 40 words found, save/load round-trip, legacy v1 save migration (3-stage arrays padded to 10).
 - **Mission driver:** `?mission=1` plays the whole garden through real keyboard events in the browser — reported `{ score: 9730, words: 40, stages: 10 }`.
 - **Layout:** all four shot scenes measure exactly 591/591 px panel height at 1280×720 (no scrollbars) via CDP.
 - **Zero network:** `grep -rE 'https?://|fetch\(|XMLHttpRequest|@import|url\(http' game/ --include='*.html' --include='*.js' --include='*.css'` returns nothing (see PROGRESS.md). System font stack only, no CDN, no external fonts.
@@ -112,7 +118,5 @@ The four screenshots are real renders of the game's own code in headless Chrome 
 
 ## Known defects
 
-- The stage list shows ~5 of 10 stages at 720p height and scrolls for the rest; all ten are reachable, but a judge sees only the first five without scrolling.
-- The portrait's motto/bio sit on a gradient scrim over the painting; on the lightest portraits (Rin) the text relies on a soft text-shadow for contrast.
 - No sound. The game is silent by design (no audio assets shipped).
 - The wheel's drag path is a dotted line, not a petal-to-petal ribbon; readable, but plainer than the paintings around it.

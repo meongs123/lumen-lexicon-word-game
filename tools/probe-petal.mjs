@@ -198,6 +198,15 @@ check('full playthrough: 40 words found', full.save.wordsFound === 40, `got ${fu
 check('full playthrough: score is the max 9730', full.save.score === 9730, `got ${full.save.score}`);
 check('full playthrough: all 10 stages done', full.save.done.length === 10);
 check('full playthrough: garden complete', gardenComplete(full.save) === true);
+// Win gate needs both halves: 10 stages done but 20 words is not a win.
+check(
+  'garden not complete with 10 done but 20 words',
+  gardenComplete({ done: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], wordsFound: 20 }) === false,
+);
+check(
+  'garden complete with 10 done and 40 words',
+  gardenComplete({ done: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], wordsFound: 40 }) === true,
+);
 check('full playthrough: finishedAt stamped', Number.isInteger(full.save.finishedAt));
 const recap = full.recap();
 check(

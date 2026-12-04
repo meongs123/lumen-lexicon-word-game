@@ -5,7 +5,7 @@
 // The UI renders what the engine reports and forwards player input to it,
 // so the same engine runs in the browser and in the probe suite.
 
-import { GARDEN } from './data.js';
+import { GARDEN, TOTAL_WORDS } from './data.js';
 import { buildCrossword } from './crossword.js';
 import { HINT_COST, wordPoints } from './scoring.js';
 import { blankSave, loadSave, storeSave } from './save.js';
@@ -23,9 +23,11 @@ export function remainingWords(save, index) {
   return GARDEN[index].targets.filter((t) => !found.has(t.word));
 }
 
-/** Is every stage done — the garden complete? */
+/** Is every stage done and every word found — the garden complete?
+ *  Both halves are required: a save with all ten stages done but fewer
+ *  than forty words (an inconsistent or migrated save) is not a win. */
 export function gardenComplete(save) {
-  return save.done.length >= GARDEN.length;
+  return save.done.length >= GARDEN.length && save.wordsFound >= TOTAL_WORDS;
 }
 
 export class Garden {

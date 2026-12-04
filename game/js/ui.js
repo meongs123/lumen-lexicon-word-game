@@ -21,7 +21,7 @@ export class GardenUI {
     this.modalOpen = false;
     this.el = {};
     for (const id of [
-      'backdrop', 'chapterLabel', 'hudScore', 'hudWords', 'hudStages', 'hudGallery',
+      'backdrop', 'chapterLabel', 'hudScore', 'hudStreak', 'hudStreakLabel', 'hudWords', 'hudStages', 'hudGallery',
       'stageTag', 'stageTitle', 'foundCount', 'progressFill', 'crossword', 'clueList',
       'feedback', 'currentWord', 'stageList', 'portraitPane', 'heroName', 'heroMotto',
       'heroBio', 'modal', 'modalContent',
@@ -115,6 +115,10 @@ export class GardenUI {
   renderHud() {
     const save = this.garden.save;
     this.el.hudScore.textContent = String(save.score);
+    // The streak is the score engine: show the live streak and the bonus
+    // the next correct word will earn (10 points per streak step).
+    this.el.hudStreak.textContent = `×${save.streak}`;
+    this.el.hudStreakLabel.textContent = `STREAK · +${10 * save.streak}`;
     this.el.hudWords.textContent = `${save.wordsFound} / ${TOTAL_WORDS}`;
     this.el.hudStages.textContent = `${save.done.length} / ${GARDEN.length}`;
     this.el.hudGallery.textContent = `${save.done.length} / ${GARDEN.length}`;
@@ -253,8 +257,10 @@ export class GardenUI {
       <p class="modal-sub">Finish each stage to meet its garden friend and unlock their portrait.</p>
       <div class="gallery-grid">${GARDEN.map((stage, i) => {
         const unlocked = save.done.includes(i);
+        // Locked cards never load the real portrait — a placeholder keeps
+        // the friend hidden until their stage is finished.
         return `<button class="gallery-card ${unlocked ? 'unlocked' : 'locked'}" data-gallery="${i}" ${unlocked ? '' : 'disabled'}>
-          <span class="gallery-image" style="background-image:url('${stage.portrait}')">${unlocked ? '' : '<span class="lock-symbol">🔒</span>'}</span>
+          <span class="gallery-image ${unlocked ? '' : 'locked-image'}" ${unlocked ? `style="background-image:url('${stage.portrait}')"` : ''}>${unlocked ? '' : '<span class="lock-symbol">🔒</span>'}</span>
           <span class="gallery-info"><strong>${unlocked ? stage.hero : '???'}</strong>
           <small>${unlocked ? stage.place : `Finish stage ${i + 1}`}</small></span>
         </button>`;
@@ -287,9 +293,14 @@ export class GardenUI {
   showGardenComplete() {
     const recap = this.garden.recap();
     const time = `${recap.minutes}:${String(recap.seconds).padStart(2, '0')}`;
+    // The win line follows the recap's real numbers — it never claims
+    // forty words when fewer were actually found.
+    const winLine = (recap.stages === GARDEN.length && recap.words === TOTAL_WORDS)
+      ? 'All ten friends met, all forty words found. Thank you for wandering with us.'
+      : `${recap.stages} of ten friends met, ${recap.words} of forty words found. Thank you for wandering with us.`;
     this.openModal(`<div class="modal-eyebrow">✿ &nbsp; GARDEN COMPLETE</div>
       <h2 id="modalTitle">The whole garden is in bloom!</h2>
-      <p class="modal-sub">All ten friends met, all forty words found. Thank you for wandering with us.</p>
+      <p class="modal-sub">${winLine}</p>
       <div class="recap-grid">
         <div class="recap-cell"><b>${recap.score}</b><span>TOTAL SCORE</span></div>
         <div class="recap-cell"><b>${recap.words} / 40</b><span>WORDS FOUND</span></div>

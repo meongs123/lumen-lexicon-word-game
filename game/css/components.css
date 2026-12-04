@@ -7,8 +7,8 @@
 .stage-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 6px;
+  margin-top: 8px;
   overflow: auto;
 }
 
@@ -20,7 +20,7 @@
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.5);
   border-radius: 14px;
-  padding: 7px 10px;
+  padding: 4px 10px;
   cursor: pointer;
   color: var(--ink);
   transition: transform 0.18s, border-color 0.18s;
@@ -31,20 +31,20 @@
 .stage-item:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .stage-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11px;
   background: rgba(156, 179, 128, 0.25);
   color: var(--moss);
   flex: 0 0 auto;
 }
 
 .stage-item strong { font-size: 12.5px; font-family: var(--serif); }
-.stage-item small { display: block; font-size: 8.5px; letter-spacing: 1px; color: var(--ink-soft); }
+.stage-item small { display: block; font-size: 8.5px; letter-spacing: 1px; color: var(--ink-soft); line-height: 1.2; }
 .stage-arrow { margin-left: auto; color: var(--sage-deep); font-size: 15px; }
 
 /* ---- puzzle card ------------------------------------------------------ */
@@ -118,7 +118,10 @@
   color: var(--moss);
   width: var(--cell, 30px);
   height: var(--cell, 30px);
-  background: transparent;
+  /* Unrevealed cells stay outlined so the grid reads as a crossword
+     before any word is found — empty cells are not invisible. */
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px dashed rgba(95, 122, 79, 0.4);
 }
 
 .cross-cell.revealed {
@@ -379,7 +382,16 @@
   background: rgba(60, 71, 51, 0.45);
 }
 
-.gallery-info { padding: 8px 10px; }
+/* Locked friends hide their portrait entirely: a leaf-pattern placeholder
+   instead of the real painting, so the gallery keeps its mystery. */
+.gallery-image.locked-image {
+  background:
+    radial-gradient(circle at 25% 30%, rgba(255, 255, 255, 0.5) 0 12%, transparent 13%),
+    radial-gradient(circle at 70% 65%, rgba(255, 255, 255, 0.4) 0 10%, transparent 11%),
+    linear-gradient(150deg, #b9cba4, #7d9b6a);
+}
+
+.gallery-info { display: block; padding: 8px 12px 10px; }
 .gallery-info strong { font-family: var(--serif); font-size: 13px; display: block; }
 .gallery-info small { font-size: 9px; letter-spacing: 0.5px; color: var(--ink-soft); }
 
