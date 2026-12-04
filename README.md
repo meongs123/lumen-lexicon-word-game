@@ -94,7 +94,7 @@ game/
   assets/             10 watercolour portraits (aoi, hana, rin, yuki, mika,
                       sora, kaori, nanami, hotaru, yua)
 tools/
-  probe-petal.mjs     42 probes (node): content, placer, scoring, engine,
+  probe-petal.mjs     44 probes (node): content, placer, scoring, engine,
                       full playthrough, save round-trip, v1 migration
 ```
 
