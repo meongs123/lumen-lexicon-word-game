@@ -1,0 +1,59 @@
+/* Petal & Words — theme tokens and page base.
+   Palette: warm paper, sage leaf, clay rose — the watercolour garden's own
+   colours, so the glass panels sit on the paintings instead of fighting them. */
+
+:root {
+  --paper: #f5efe1;
+  --paper-2: #efe7d4;
+  --cream: #fbf7ee;
+  --sage: #9cb380;
+  --sage-deep: #7d9b6a;
+  --moss: #5f7a4f;
+  --clay: #c98a6b;
+  --clay-soft: #dca98c;
+  --rose: #d99a9a;
+  --ink: #3c4733;
+  --ink-soft: #5d6b51;
+  --line: rgba(95, 122, 79, 0.22);
+  --shadow: 0 18px 50px -22px rgba(60, 71, 51, 0.45);
+  --radius: 22px;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  overflow: hidden;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The stage portrait fills the whole page behind everything; the veil
+   washes paper colour in from the left so text stays readable while the
+   painting still shows on the right. */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  filter: saturate(0.96);
+  transform: scale(1.02);
+}
+
+.veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--paper) 0%, rgba(245, 239, 225, 0.96) 26%, rgba(245, 239, 225, 0.45) 52%, rgba(245, 239, 225, 0) 74%),
+    radial-gradient(120% 120% at 80% 30%, rgba(245, 239, 225, 0) 50%, rgba(60, 71, 51, 0.12) 100%);
+}
+
+button { font-family: var(--sans); }

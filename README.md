@@ -1,18 +1,16 @@
-# Lumen Lexicon
+# Petal & Words — A Little Garden of Words
 
 [![make.fun](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
-[![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/meongs123/lumen-lexicon-word-game/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
-[![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/meongs123/lumen-lexicon-word-game/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
 A small, complete, original word game for the [make.fun bounty "Build a Word Game People Want to Play"](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01).
 
-> **The twist in one line:** forged letters shatter and fall — and falling letters can spell words on their own, Resonating for bonus chains.
+> **The twist in one line:** a letter wheel grows a crossword — every word you spell blooms into a shared grid, and meeting all ten garden friends means finding all forty words.
 
 ## The game
 
-A 5×5 Boggle-style word game with a soft nature look (sage green, warm cream paper, leaves). Drag neighbouring letters — diagonals included — to form English words of 3+ letters. Used letters shatter and the rest fall; straight words formed by falling letters trigger **Resonance** chains. **Gold** tiles triple a letter's value, **Prism** is a wild letter, **Void** blows up neighbouring tiles. Fast words build combo; **Fever** doubles the score for 8 seconds. Two minutes on the clock; words of 6+ letters add 2 seconds.
+Ten stages, ten garden friends, forty words. Each stage gives you **6 letters** on a wheel and **4 hidden words** in a crossword, each with a clue. Drag across the petals, click them one by one, or type on your keyboard — then press **Enter** to plant the word. A found word blooms into the crossword. Finish all four words to meet the stage's friend and unlock them in the **Gallery**; finish all ten stages to complete the garden.
 
-Mouse/touch drag to play, full keyboard support (arrows, Enter/Space, Backspace, Esc). Plays offline, no network, no install.
+The hook is visible in the first screenshot: the wheel, the crossword, the clues and the big HUD numbers are all on screen at once — no hidden mechanics.
 
 ## How to run
 
@@ -22,47 +20,99 @@ python3 -m http.server 8000
 # open http://localhost:8000/
 ```
 
-No build step, no dependencies. ES modules require serving over HTTP (opening `index.html` directly from disk is blocked by browsers for modules).
+No build step, no dependencies, no network. ES modules require serving over HTTP (opening `index.html` directly from disk is blocked by browsers for modules).
 
-Demo states for screenshots: `?demo=howto`, `?demo=play`, `?demo=resonance`, `?demo=fever`, `?demo=over` (also accepted as `?shot=`). A `?seed=NNN` parameter replays the same board and falling letters — every random draw comes from one seeded stream. The demo states stage example numbers for screenshots (a mid-game score, a final tally); they are illustrative states, not the result of a played game — but every staged number is consistent with the scoring rules in `game/js/scoring.js`.
+Screenshot scenes: `?shot=1` mid-play on stage 1, `?shot=2` stage 3 half-revealed, `?shot=3` gallery with three friends unlocked, `?shot=4` Garden Complete. `?mission=1` plays the whole garden to the end through real keyboard events (see `game/js/shots.js`).
 
 ## How to play
 
-- **Forge words.** Drag (or use arrow keys + Enter) across adjacent crystals — in any of the 8 directions — to spell words of 3+ letters. Release to forge.
-- **Gravity twist.** Forged crystals burst and new ones rain down. If falling crystals complete a word, it **Resonates** — auto-forging for bonus points and chain cascades.
-- **Special crystals.** Gold triples a letter's value. Prism is wild — any letter you need. Void explodes, bursting its neighbours too.
-- **Combo & Fever.** Forge words quickly to raise your combo multiplier (up to ×5). Fill the Fever meter (5 words) to double all points for 8 seconds.
-- **Keyboard.** Arrows move the cursor · Enter selects a crystal (Enter again on the last one to forge) · Backspace undoes · Esc clears.
-- **Beat the clock.** You have 2:00. Words of 6+ letters add +2 seconds.
+- **Spell words.** Drag across the petals, click them, or type letters — Enter plants the word, Backspace undoes a letter, Esc clears.
+- **Read the clues.** Every hidden word has a clue; the blanks show its length.
+- **Keep your streak.** Correct words in a row earn a growing bonus — a miss resets the streak to zero.
+- **Stuck?** Shuffle re-deals the petals for free; Hint opens one crossword letter for 15 points.
+- **Meet friends.** Finishing a stage's four words unlocks its friend in the Gallery (10 friends total).
+- **Finish the garden.** All 10 stages, all 40 words — the Garden Complete screen shows your recap.
 
-Scoring: a word earns (sum of letter values + 4 per letter past the third) × combo × Fever(×2). Resonance auto-forges pay their base value. Letter values follow the familiar Scrabble scale (Q/Z 10, J/X 8, K 5, F/H/V/W/Y 4, B/C/M/P 3, D/G 2, the rest 1; Gold triples).
+## Scoring — the contract
+
+```
+word points = 10 x letters + 10 x streak-before-this-word
+hint cost   = 15 points (total never drops below 0)
+streak      = correct words in a row, garden-wide; a miss resets it to 0
+```
+
+Worked examples (probe-verified in `tools/probe-petal.mjs`): a 6-letter word with streak 0 pays 60; a 5-letter word with streak 1 pays 60; a 4-letter word with streak 2 pays 60; a 3-letter word pays 30.
+
+**Maximum possible score: 9,730.** The 40 words hold 193 letters (10 x 193 = 1,930 base) and a perfect run collects streak bonuses 0 + 1 + … + 39 = 780 (10 x 780 = 7,800). 1,930 + 7,800 = **9,730** — recomputed from the data file by the probe suite, not hard-coded. The mission driver proves it: a full playthrough scores exactly 9,730.
+
+## The forty words
+
+| Stage | Friend · Place | Wheel | Words |
+|---|---|---|---|
+| 1 | Aoi · Wisteria Garden | GARDEN | GARDEN, RANGE, NEAR, READ |
+| 2 | Hana · Wildflower Field | FLOWER | FLOWER, LOWER, WOLF, ROLE |
+| 3 | Rin · Forest Lake | FOREST | FOREST, FROST, ROSE, REST |
+| 4 | Yuki · Sunny Meadow | MEADOW | MEADOW, MEAD, DOME, MEOW |
+| 5 | Mika · Petal Grove | PETALS | PETALS, PASTEL, STEAL, PETAL |
+| 6 | Sora · Bloom Terrace | BLOOMS | BLOOMS, BLOOM, LOOMS, BOOMS |
+| 7 | Kaori · Orchid House | ORCHID | ORCHID, CHORD, RICH, CORD |
+| 8 | Nanami · Willow Creek | WILLOW | WILLOW, WILL, LOW, OIL |
+| 9 | Hotaru · Sunset Hill | SUNSET | SUNSET, TUNES, NESTS, SENT |
+| 10 | Yua · Violet Garden | VIOLET | VIOLET, VOILE, TOILE, LOVE |
+
+Every word is spelled from its stage's six wheel letters (probe-verified: each word's letter multiset is a subset of the wheel's). All 40 words are unique.
+
+## The crossword placer — deterministic
+
+`game/js/crossword.js` crosses each stage's four words into one grid with no randomness: the first word lies across the top, every later word must cross an existing word on a matching letter at right angles, never touching a parallel word, and among all legal crossings the placer keeps the most compact (smallest bounding box, then squarest, then topmost, then leftmost, then across before down). The same word list always builds the same grid — the probe suite builds every stage's grid twice and compares them byte for byte, and checks every word's letters sit on a straight line in the grid. It throws on a word that cannot be crossed in.
 
 ## Structure
 
-- `game/index.html` — page, HUD, how-to and game-over screens.
-- `game/css/base.css` — paper palette, layout, HUD, meters, toast.
-- `game/css/board.css` — the crystal board, tile kinds, burst/drop animations.
-- `game/css/screens.css` — how-to and game-over screens.
-- `game/js/random.js` — seeded RNG (mulberry32); `?seed=` replays a game.
-- `game/js/letters.js` — letter values, draw bag, Gold/Prism/Void odds.
-- `game/js/wordlist.js` — 13,042 everyday English words (ENABLE, public domain).
-- `game/js/board.js` — 5×5 grid, gravity, straight-word Resonance scan.
-- `game/js/scoring.js` — points, combo, Fever, clock rules.
-- `game/js/input.js` — pointer drag + keyboard controls.
-- `game/js/render.js` — board, word tray, HUD, floating score shards.
-- `game/js/audio.js` — synthesized WebAudio blips (no audio files).
-- `game/js/background.js` — procedural botanical canvas backdrop + petals.
-- `game/js/game.js` — rules, state, timer, Fever, Resonance cascade, demos.
-- `game/js/main.js` — boot.
-- `game/WORD-LIST-LICENSE.txt` — word-list license and filtering notes.
-- `tools/filter-words.mjs` — rebuilds `game/js/wordlist.js` from ENABLE (see `game/WORD-LIST-LICENSE.txt`).
-- `main.ts` — hand-in program: copies `game/` + `screenshots/` to `/output` and writes `dossier.json` with the vendored make.fun library.
-- `screenshots/` — 1-play (cover — mid-Resonance cascade), 2-howto, 3-fever, 4-over.
+```
+game/
+  index.html          page shell (English-first UI, big-number HUD)
+  css/
+    theme.css         palette + page base (paper, sage, clay)
+    layout.css        top bar / HUD, three columns, portrait panel
+    components.css    stage list, crossword, clues, wheel, modal, gallery
+  js/
+    data.js           10 stages: friend, place, motto, bio, letters, 4 words + clues
+    crossword.js      deterministic crossword placer (no RNG)
+    scoring.js        scoring contract (10/letter + 10/streak, hint −15)
+    save.js           localStorage save + v1 migration (3-stage arrays -> 10)
+    engine.js         pure state machine: stages, locks, streak, hints, win
+    wheel.js          letter wheel: drag / click / keyboard input
+    ui.js             all rendering: HUD, lists, crossword, modals, gallery
+    shots.js          ?shot=1..4 scenes + ?mission=1 full-play driver
+    main.js           bootstrap + keyboard handling
+  assets/             10 watercolour portraits (aoi, hana, rin, yuki, mika,
+                      sora, kaori, nanami, hotaru, yua)
+tools/
+  probe-petal.mjs     42 probes (node): content, placer, scoring, engine,
+                      full playthrough, save round-trip, v1 migration
+```
 
-## Word list
+## Verification
 
-The dictionary is filtered from the **ENABLE WORD.LST** master list, formally released into the public domain ("The ENABLE master word list, WORD.LST, is herewith formally released into the Public Domain."). Source: https://github.com/dolph/dictionary (`enable1.txt`, 172,823 words, sha256 `3f16130220645692ed49c7134e24a18504c2ca55b3c012f7290e3e77c63b1a89`). Filtered to 13,042 everyday words, 3–8 letters, with profanity removed. Full notes in `game/WORD-LIST-LICENSE.txt`.
+```sh
+node tools/probe-petal.mjs   # 42 passed, 0 failed
+```
 
-## License
+- **Probe suite:** 42/42 pass — 10 crosswords build + deterministic, all 40 words findable from their wheels, scoring cases incl. max 9,730, streak reset, hint reveals exactly one cell for 15 points, stage locks, full playthrough to Garden Complete with score 9,730, save/load round-trip, legacy v1 save migration (3-stage arrays padded to 10).
+- **Mission driver:** `?mission=1` plays the whole garden through real keyboard events in the browser — reported `{ score: 9730, words: 40, stages: 10 }`.
+- **Layout:** all four shot scenes measure exactly 591/591 px panel height at 1280×720 (no scrollbars) via CDP.
+- **Zero network:** `grep -rE 'https?://|fetch\(|XMLHttpRequest|@import|url\(http' game/ --include='*.html' --include='*.js' --include='*.css'` returns nothing (see PROGRESS.md). System font stack only, no CDN, no external fonts.
 
-MIT. See `LICENSE`.
+## Screenshot notes (disclosed staging)
+
+The four screenshots are real renders of the game's own code in headless Chrome at 1280×720, driven by `?shot=N`, which plays the states through the real engine (submit words, open the gallery, finish the garden). Two numbers are staged for legibility, and both are disclosed here:
+
+- **Shot 4's clock reads 11:47.** The shot plays the whole garden in under a second, so its real clock would read 0:00. The win screen instead shows a plausible 11:47 play time; in real play the timer measures actual elapsed time (`recap()` in `engine.js`, probe-verified).
+- **Shot 1–3 scores are real engine scores** for the words played in those scenes (120, 940, 1,230), computed by the same scoring contract above.
+
+## Known defects
+
+- The stage list shows ~5 of 10 stages at 720p height and scrolls for the rest; all ten are reachable, but a judge sees only the first five without scrolling.
+- The portrait's motto/bio sit on a gradient scrim over the painting; on the lightest portraits (Rin) the text relies on a soft text-shadow for contrast.
+- No sound. The game is silent by design (no audio assets shipped).
+- The wheel's drag path is a dotted line, not a petal-to-petal ribbon; readable, but plainer than the paintings around it.

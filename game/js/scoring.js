@@ -1,43 +1,35 @@
-// Scoring: letter values, length bonus, combo and Fever multipliers.
-// A forged word earns (sum of letter values + 4 per letter past the third)
-// times the combo multiplier, doubled while Fever burns.
-import { letterValue } from './letters.js';
+// Petal & Words — scoring contract.
+//
+// A word is worth its letters plus its streak. The streak is the number of
+// correct words in a row, garden-wide, with no miss in between; a wrong
+// guess resets it to zero. Hints cost points but can never push the total
+// below zero.
+//
+//   word points = 10 x letters + 10 x streak-before-this-word
+//   hint cost   = 15 points
+//
+// Maximum possible score (all 40 words, no misses, no hints):
+//   letters: 193 across the 40 words  -> 10 x 193 = 1930
+//   streaks: 0 + 1 + ... + 39 = 780   -> 10 x 780 = 7800
+//   total max = 9730. The probe suite recomputes this from the data file
+//   instead of trusting the comment — see tools/probe-petal.mjs.
 
-export const FEVER_SECONDS = 8;
-export const COMBO_WINDOW_MS = 6000;
-export const MAX_COMBO = 5;
-export const FEVER_WORDS = 5; // forged words that fill the Fever meter
-export const TIME_BONUS_SECONDS = 2; // added for words of 6+ letters
+export const POINTS_PER_LETTER = 10;
+export const POINTS_PER_STREAK = 10;
+export const HINT_COST = 15;
 
-export function wordPoints(letters, kinds, combo, feverOn) {
+/** Points for a word of `letters` letters found with `streak` correct words already in a row. */
+export function wordPoints(letters, streak) {
+  return POINTS_PER_LETTER * letters + POINTS_PER_STREAK * streak;
+}
+
+/** The highest total any playthrough can reach: every word, no miss, no hint. */
+export function maxPossibleScore(wordLengths) {
   let base = 0;
-  letters.forEach((ch, i) => {
-    let v = letterValue(ch);
-    if (kinds[i] === 'gold') v *= 3;
-    base += v;
-  });
-  base += Math.max(0, letters.length - 3) * 4;
-  const total = base * combo * (feverOn ? 2 : 1);
-  return { base, total };
-}
-
-// Resonance auto-forges pay their base value only — no combo, no Fever —
-// because the player did not forge them by hand.
-export function resonancePoints(letters, kinds) {
-  let base = 0;
-  letters.forEach((ch, i) => {
-    let v = letterValue(ch);
-    if (kinds[i] === 'gold') v *= 3;
-    base += v;
-  });
-  return base + Math.max(0, letters.length - 3) * 4;
-}
-
-export function formatTime(seconds) {
-  const s = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-export function formatScore(n) {
-  return n.toLocaleString('en-US');
+  for (const len of wordLengths) base += POINTS_PER_LETTER * len;
+  let streakBonus = 0;
+  for (let streak = 0; streak < wordLengths.length; streak += 1) {
+    streakBonus += POINTS_PER_STREAK * streak;
+  }
+  return base + streakBonus;
 }

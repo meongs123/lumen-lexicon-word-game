@@ -1,4 +1,4 @@
-// Lumen Lexicon — hand-in program (Node 22, standard library only).
+// Petal & Words — hand-in program (Node 22, standard library only).
 //
 // The game is plain static files in game/ (index.html + ES modules, no
 // libraries, no network at play time). This program hands the entry in: it
@@ -28,7 +28,7 @@ import type { DossierCaps } from './vendor/makefun-game.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-// The gate's own caps for this bounty (best-game-01, judged-artifact):
+// The gate's own caps for this bounty (build-a-word-game-people-want-to-1f4a2f01):
 // dossier text 160 KiB, at most 4 screenshots of 256 KiB each, game/ at
 // most 993 entries / 48 MiB, paths at most 1000 bytes.
 const caps: DossierCaps = {

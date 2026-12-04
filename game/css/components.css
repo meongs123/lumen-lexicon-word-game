@@ -1,0 +1,413 @@
+/* Petal & Words — components: stage list, crossword, clues, letter wheel,
+   controls, modals and gallery. */
+
+/* ---- stage list ------------------------------------------------------- */
+
+/* Two columns of five, so all ten stages show at a glance. */
+.stage-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+  overflow: auto;
+}
+
+.stage-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 14px;
+  padding: 7px 10px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.18s, border-color 0.18s;
+}
+
+.stage-item:hover:not(:disabled) { transform: translateX(4px); border-color: var(--sage); }
+.stage-item.active { border-color: var(--sage-deep); background: rgba(156, 179, 128, 0.18); }
+.stage-item:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.stage-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 12px;
+  background: rgba(156, 179, 128, 0.25);
+  color: var(--moss);
+  flex: 0 0 auto;
+}
+
+.stage-item strong { font-size: 12.5px; font-family: var(--serif); }
+.stage-item small { display: block; font-size: 8.5px; letter-spacing: 1px; color: var(--ink-soft); }
+.stage-arrow { margin-left: auto; color: var(--sage-deep); font-size: 15px; }
+
+/* ---- puzzle card ------------------------------------------------------ */
+
+.puzzle { align-items: stretch; overflow: auto; }
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 0 0 auto;
+}
+
+.overline { font-size: 11px; letter-spacing: 2.5px; color: var(--moss); font-weight: 600; }
+
+.card-head h2 { font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.1; margin-top: 2px; }
+
+.progress-badge {
+  text-align: center;
+  background: var(--cream);
+  border-radius: 16px;
+  padding: 8px 16px;
+  box-shadow: var(--shadow);
+  flex: 0 0 auto;
+}
+
+.progress-badge span { font-family: var(--serif); font-size: 22px; display: block; color: var(--ink); }
+.progress-badge small { font-size: 9px; letter-spacing: 2px; color: var(--ink-soft); }
+
+.progress-track {
+  height: 7px;
+  background: rgba(156, 179, 128, 0.22);
+  border-radius: 999px;
+  margin: 6px 0 4px;
+  overflow: hidden;
+}
+
+#progressFill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--sage), var(--clay-soft));
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.puzzle-caption { font-size: 11px; letter-spacing: 3px; color: var(--ink-soft); text-align: center; margin: 0 0 2px; }
+.puzzle-caption span { color: var(--clay); }
+
+/* ---- crossword -------------------------------------------------------- */
+
+/* Cell size adapts to the grid's height (set by renderCrossword as
+   --cell) so the tallest grid still leaves room for the wheel below. */
+.crossword {
+  display: grid;
+  gap: 4px;
+  justify-content: center;
+  grid-template-columns: repeat(var(--cols), var(--cell, 30px));
+  grid-auto-rows: var(--cell, 30px);
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+
+.cross-cell {
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--moss);
+  width: var(--cell, 30px);
+  height: var(--cell, 30px);
+  background: transparent;
+}
+
+.cross-cell.revealed {
+  background: linear-gradient(160deg, #fff, var(--paper-2));
+  border: 1px solid rgba(156, 179, 128, 0.45);
+  color: var(--moss);
+  box-shadow: 0 6px 14px -8px rgba(95, 122, 79, 0.55);
+  animation: bloom 0.5s ease;
+}
+
+@keyframes bloom { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---- clues ------------------------------------------------------------ */
+
+/* Clues in two columns, so four clues cost two rows of height. */
+.clue-list {
+  list-style: none;
+  margin: 8px auto 0;
+  max-width: 480px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 12px;
+}
+
+.clue {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  padding: 2px 0;
+  border-bottom: 1px dashed rgba(95, 122, 79, 0.18);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.clue span { overflow: hidden; text-overflow: ellipsis; }
+
+.clue b { font-family: var(--serif); letter-spacing: 2px; color: var(--ink); white-space: nowrap; }
+.clue.found b { color: var(--moss); letter-spacing: 1px; }
+.clue.found span { color: var(--moss); font-weight: 600; }
+
+/* ---- feedback + current word ------------------------------------------ */
+
+.feedback {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 13px;
+  margin: 4px 0 4px;
+  min-height: 16px;
+  transition: color 0.2s;
+}
+
+.feedback.good { color: var(--moss); font-weight: 600; }
+.feedback.note { color: var(--clay); }
+
+.current-word {
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 22px;
+  letter-spacing: 6px;
+  color: var(--ink);
+  min-height: 30px;
+  cursor: pointer;
+  background: rgba(156, 179, 128, 0.1);
+  border-radius: 14px;
+  padding: 2px 0;
+  margin-bottom: 4px;
+}
+
+.current-word:hover { background: rgba(156, 179, 128, 0.2); }
+
+/* ---- letter wheel ----------------------------------------------------- */
+
+.wheel-wrap { position: relative; width: 140px; height: 140px; margin: 4px auto 0; flex: 0 0 auto; }
+
+#lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+#lines polyline {
+  fill: none;
+  stroke: var(--clay);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 7;
+  opacity: 0.8;
+}
+
+.wheel { position: absolute; inset: 0; }
+
+.petal {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: radial-gradient(circle at 32% 28%, #fff, var(--paper-2));
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -10px rgba(60, 71, 51, 0.6);
+  transition: transform 0.16s;
+  touch-action: none;
+}
+
+.petal:hover { transform: translate(-50%, -50%) scale(1.08); }
+
+.petal.picked {
+  background: radial-gradient(circle at 32% 28%, #fff, var(--sage));
+  color: #fff;
+  border-color: var(--sage-deep);
+  box-shadow: 0 10px 20px -8px rgba(95, 122, 79, 0.8);
+}
+
+/* ---- controls --------------------------------------------------------- */
+
+.controls { display: flex; gap: 10px; justify-content: center; margin-top: 2px; }
+
+.controls button {
+  border: 1px solid var(--line);
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: var(--shadow);
+  transition: transform 0.18s, border-color 0.18s;
+}
+
+.controls button:hover { transform: translateY(-2px); border-color: var(--sage); }
+
+#submitBtn { background: linear-gradient(120deg, var(--sage), var(--sage-deep)); color: #fff; border: none; }
+
+.instruction { text-align: center; font-size: 10.5px; color: var(--ink-soft); margin-top: 5px; letter-spacing: 0.3px; }
+
+/* Short viewports (the 720px screenshot frame): the instruction line is
+   redundant with the How to Play box, so it hides to save the wheel room. */
+@media (max-height: 760px) {
+  .instruction { display: none; }
+}
+
+/* ---- modal + gallery + recap ------------------------------------------ */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgba(60, 71, 51, 0.32);
+  backdrop-filter: blur(4px);
+}
+
+.modal.hidden { display: none; }
+
+.modal-panel {
+  position: relative;
+  width: min(640px, 92vw);
+  max-height: 90vh;
+  overflow: auto;
+  background: var(--cream);
+  border-radius: 24px;
+  padding: 32px 36px;
+  box-shadow: 0 30px 80px -30px rgba(60, 71, 51, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  border: none;
+  background: none;
+  font-size: 28px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-eyebrow { font-size: 11px; letter-spacing: 3px; color: var(--clay); font-weight: 600; }
+
+.modal-panel h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; margin: 8px 0 10px; }
+
+.modal-sub { color: var(--ink-soft); font-size: 14px; max-width: 46ch; margin: 0 auto; }
+.modal-sub b { color: var(--ink); }
+
+.howto-list { text-align: left; max-width: 48ch; margin: 16px auto; color: var(--ink-soft); font-size: 14px; padding-left: 20px; }
+.howto-list li { margin: 6px 0; }
+.howto-list li b { color: var(--ink); }
+
+.unlock-image {
+  width: min(440px, 80%);
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  margin: 20px auto;
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow);
+}
+
+.unlock-image.full { width: min(520px, 92%); aspect-ratio: 16 / 9; }
+
+.unlock-name { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 4px 0 8px; }
+
+.modal-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+
+.modal-actions button {
+  border: none;
+  cursor: pointer;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  transition: transform 0.18s;
+}
+
+.modal-actions .primary { background: linear-gradient(120deg, var(--sage), var(--sage-deep)); color: #fff; box-shadow: var(--shadow); }
+.modal-actions .secondary { background: rgba(156, 179, 128, 0.18); color: var(--ink); }
+.modal-actions button:hover { transform: translateY(-2px); }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 18px 0 6px; }
+
+.gallery-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  background: #fff;
+  padding: 0;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.gallery-card.unlocked:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.gallery-card.locked { cursor: not-allowed; filter: grayscale(0.85) brightness(0.7); }
+
+.gallery-image {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.gallery-image .lock-symbol {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  background: rgba(60, 71, 51, 0.45);
+}
+
+.gallery-info { padding: 8px 10px; }
+.gallery-info strong { font-family: var(--serif); font-size: 13px; display: block; }
+.gallery-info small { font-size: 9px; letter-spacing: 0.5px; color: var(--ink-soft); }
+
+.reset {
+  margin-top: 14px;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.recap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin: 22px auto 4px;
+  max-width: 480px;
+}
+
+.recap-cell {
+  background: rgba(156, 179, 128, 0.14);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 8px;
+}
+
+.recap-cell b { font-family: var(--serif); font-size: 24px; display: block; color: var(--moss); }
+.recap-cell span { font-size: 9px; letter-spacing: 2px; color: var(--ink-soft); font-weight: 700; }
